@@ -64,6 +64,9 @@
     .missing h2 { color: #ff8a80; font-size: 1.15rem; margin-bottom: .6rem; }
     .missing li { margin: .35rem 0 .35rem 1.1rem; line-height: 1.6; } .missing strong { color: #ff8a80; }
     .missing a { color: var(--text); font-weight: 800; }
+    .left { border: 2px solid #ffcc80; background: rgba(255,204,128,.08); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: 2rem; }
+    .left h2 { color: #ffcc80; font-size: 1.15rem; margin-bottom: .4rem; } .left h3 { font-size: 1rem; margin: .8rem 0 .3rem; }
+    .left li { margin: .35rem 0 .35rem 1.1rem; line-height: 1.6; } .left .who { color: var(--muted); }
     .need { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .8rem; font-size: .88rem; }
     .need li { padding: .3rem .75rem; border-radius: 99px; border: 1px solid rgba(255,255,255,.15); color: var(--muted); }
     .need li.no { border: 2px solid #ff8a80; color: #ff8a80; font-weight: 800; background: rgba(255,138,128,.1); }
@@ -148,6 +151,17 @@
       return '<li><a href="#item-' + escapeHtml(m[0]["번호"]) + '">' + escapeHtml(m[0]["번호"]) + '</a> ' + escapeHtml(m[0]["품목"]) +
         ' — <strong>' + escapeHtml(m[1].doc) + '</strong>' + (m[1].note ? ' · ' + escapeHtml(m[1].note) : '') + '</li>';
     }).join("") + '</ul></section>';
+
+    var todo = M.todo || [];
+    if (todo.length) {
+      var groups = todo.map(function (t) { return t["구분"]; }).filter(function (g, i, a) { return a.indexOf(g) === i; });
+      h += '<section class="left"><h2>남은 일 ' + todo.length + '개</h2>' + groups.map(function (g) {
+        return '<h3>' + escapeHtml(g) + '</h3><ul>' + todo.filter(function (t) { return t["구분"] === g; }).map(function (t) {
+          return '<li>' + escapeHtml(t["내용"]) + ["담당", "기한"].filter(function (k) { return t[k]; }).map(function (k) {
+            return ' <span class="who">· ' + escapeHtml(t[k]) + '</span>'; }).join("") + '</li>';
+        }).join("") + '</ul>';
+      }).join("") + '</section>';
+    }
 
     h += '<h2 class="sec">재원별 예산과 집행</h2>';
     M.funds.forEach(function (f) {
